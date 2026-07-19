@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI-Powered Student Performance Prediction System</title>
+
+    <!-- Link the CSS file from the static/css folder -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Main heading -->
+    <h1>🎓 Student Performance Prediction AI</h1>
+
+    <p>
+        Predict academic outcomes using Machine Learning based on study habits,
+        attendance, and previous performance.
+    </p>
+    <!-- Display prediction -->
+{% if prediction %}
+<div class="result-card">
+
+    <h2>🎯 Prediction Result</h2>
+
+    <div class="score-box">
+        <h3>{{ prediction }}</h3>
+        <p>Predicted Score</p>
+    </div>
+
+    <div class="performance-box">
+        <h3>{{ performance }}</h3>
+        <p>Performance Level</p>
+    </div>
+    <div class="factor-box">
+
+        <h3>📌 Prediction Factors</h3>
+    
+        <p>Study Hours: {{ study_hours }}</p>
+    
+        <p>Attendance: {{ attendance_percentage }}%</p>
+    
+        <p>Previous Marks: {{ previous_marks }}</p>
+    
+        <p>
+            Assignment:
+            {% if assignment_completion == 1 %}
+                Completed
+            {% else %}
+                Not Completed
+            {% endif %}
+        </p>
+    
+    </div>
+
+</div>
+{% endif %}
+        
+        {% if error %}
+        <div class="error-card">
+            <h2>Error</h2>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="/">
+
+        <div class="form-card">
+
+            <!-- Study Hours -->
+            <label for="study_hours">Study Hours</label>
+            <input
+                type="number"
+                id="study_hours"
+                name="study_hours"
+                step="0.1"
+                min="0"
+                max="16"
+                value="{{ study_hours }}"
+                required
+                placeholder="Enter the study hours"
+            >
+
+            <!-- Attendance -->
+            <label for="attendance_percentage">Attendance</label>
+            <input
+                type="number"
+                id="attendance_percentage"
+                name="attendance_percentage"
+                step="0.1"
+                min="0"
+                max="100"
+                value="{{ attendance_percentage }}"
+                required
+                placeholder="Enter the attendance %"
+            >
+
+            <!-- Previous Marks -->
+            <label for="previous_marks">Previous Marks</label>
+            <input
+                type="number"
+                id="previous_marks"
+                name="previous_marks"
+                step="0.1"
+                min="0"
+                max="100"
+                value="{{ previous_marks }}"
+                required
+                placeholder="Enter the previous marks"
+            >
+
+            <!-- Assignment Completion -->
+            <label for="assignment_completion">Assignment Completion</label>
+
+            <select id="assignment_completion" name="assignment_completion">
+
+                <option value="yes"
+                    {% if assignment_completion == 1 %}selected{% endif %}>
+                    YES
+                </option>
+
+                <option value="no"
+                    {% if assignment_completion == 0 %}selected{% endif %}>
+                    NO
+                </option>
+
+            </select>
+
+            <!-- Submit button -->
+            <input type="submit" id="predict-button" value="Predict Performance">
+            <p id="loading-message"></p>
+
+        </div>
+
+        </form>
+
+    
+
+    <!-- Prediction Summary -->
+    <div class="summary-card">
+
+        <h2>Prediction Summary</h2>
+
+        <p>Total Predictions: {{ summary.total_predictions }}</p>
+
+        <p>Average Score: {{ summary.average_score }}</p>
+
+        <p>Excellent: {{ summary.excellent_count }}</p>
+
+        <p>Good: {{ summary.good_count }}</p>
+
+        <p>Needs Improvement: {{ summary.needs_improvement_count }}</p>
+
+        
+
+        <p>Highest Score: {{ summary.highest_mark }}</p> 
+
+        <p>Lowest Score: {{ summary.lowest_mark }}</p>
+
+
+
+    </div>
+
+    <!-- Prediction History -->
+    <div class="history-card">
+
+        <h2>Prediction History</h2>
+
+<form method="GET" action="/">
+    <input
+        type="text"
+        name="search"
+        value="{{ search }}"
+        placeholder="Search prediction history"
+    >
+
+    <button type="submit">
+        🔍 Search
+    </button>
+</form>
+
+        <form method="POST" action="/clear_history">
+
+            <button type="submit">
+                🗑️ Clear History
+            </button>
+
+        </form>
+        <form method="GET" action="/export_history">
+            <button type="submit">
+                📄 Export History
+            </button>
+        </form>
+
+
+        {% if filtered_history %}
+
+        <table class="history-table">
+
+            <tr>
+                <th>Timestamp</th>
+                <th>Study Hours</th>
+                <th>Attendance</th>
+                <th>Previous Marks</th>
+                <th>Assignment</th>
+                <th>Prediction</th>
+                <th>Performance</th>
+                <th>Action</th>
+            </tr>
+
+            {% for item in filtered_history %}
+            <tr>
+
+                <td>{{ item[0] }}, {{ item[1] }}</td>
+                <td>{{ item[2] }}</td>
+                <td>{{ item[3] }}</td>
+                <td>{{ item[4] }}</td>
+
+                <td>
+                    {% if item[5] == "1" %}
+                        YES
+                    {% else %}
+                        NO
+                    {% endif %}
+                </td>
+
+                <td>{{ item[6] }}</td>
+                <td>{{ item[7] }}</td>
+                <td>
+                    <form method="POST" action="/delete_prediction">
+
+                        <input type="hidden" name="date" value="{{ item[0] }}">
+                    
+                        <input type="hidden" name="time" value="{{ item[1] }}">
+
+                        <input type="hidden" name="search" value="{{ search }}">
+                    
+                        <button type="submit">
+                            🗑 Delete
+                        </button>
+                    
+                    </form>
+                </td>
+
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+        <p>No Prediction History Available Yet.</p>
+
+        {% endif %}
+
+    </div>
+
+
+</body>
+</html>
